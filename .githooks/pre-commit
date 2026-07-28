@@ -1,0 +1,13 @@
+#!/usr/bin/env sh
+# Pre-commit hook — block any commit that contains a hard-coded secret.
+# Install once with:  git config core.hooksPath .githooks
+
+set -e
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "gitleaks not installed; skipping secret scan."
+  echo "Install:  brew install gitleaks   (or)   https://github.com/gitleaks/gitleaks/releases"
+  exit 0
+fi
+
+gitleaks protect --staged --config .gitleaks.toml --verbose

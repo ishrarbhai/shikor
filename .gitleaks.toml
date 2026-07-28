@@ -1,0 +1,46 @@
+# gitleaks config — Shikor
+# https://gitleaks.io/
+
+title = "Shikor secret scan"
+
+[extend]
+# Shipped with gitleaks; covers Supabase, Google, JWTs, generic high-entropy strings, etc.
+useDefault = true
+
+# Allow-list the placeholder values in .env.example so the scanner doesn't
+# flag "<anon-public-key>" / "<service-role-secret-key>" as suspicious.
+[allowlist]
+description = "Templates and generated docs"
+paths = [
+  '''^\.env\.example$''',
+  '''^README\.md$''',
+  '''^\.puku/''',
+]
+
+# Regex-based rules tuned for our specific tokens. Anything matching is
+# blocked at commit time (pre-commit hook) and at PR time (CI workflow).
+[[rules]]
+id = "shikor-supabase-anon-jwt"
+description = "Supabase anon JWT (hard-coded)"
+regex = '''eyJhbGciOi[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+'''
+keywords = ["NEXT_PUBLIC_SUPABASE_ANON_KEY"]
+tags = ["supabase", "secret", "jwt"]
+
+[[rules]]
+id = "shikor-supabase-service-role-jwt"
+description = "Supabase service_role JWT (hard-coded)"
+regex = '''eyJhbGciOi[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+'''
+keywords = ["SUPABASE_SERVICE_ROLE_KEY"]
+tags = ["supabase", "secret", "jwt"]
+
+[[rules]]
+id = "shikor-google-oauth-secret"
+description = "Google OAuth client secret"
+regex = '''GOCSPX-[A-Za-z0-9_\-]+'''
+tags = ["google", "secret"]
+
+[[rules]]
+id = "shikor-database-url"
+description = "Postgres connection string with embedded password"
+regex = '''postgres(ql)?://[^\s:@/]+:[^\s@/]+@[A-Za-z0-9.\-]+'''
+tags = ["database", "secret"]

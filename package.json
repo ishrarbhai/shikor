@@ -1,0 +1,19 @@
+{
+  "name": "shikor",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shikor — a host & guest marketplace for immersive local experiences",
+  "scripts": {
+    "dev": "pnpm --filter web dev",
+    "build": "pnpm --filter web build",
+    "start": "pnpm --filter web start",
+    "lint": "pnpm --filter web lint",
+    "test": "pnpm --filter web test",
+    "env:sync": "cp -n .env.local apps/web/.env.local || true",
+    "db:types": "supabase gen types typescript --project-id lkljpmmpqoxoajylxdvm > packages/supabase/types/database.ts"
+  },
+  "devDependencies": {
+    "supabase": "^1.200.0"
+  },
+  "packageManager": "pnpm@9.0.0"
+}
